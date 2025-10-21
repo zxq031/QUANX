@@ -18,11 +18,11 @@ proxies:
     type: tuic
     uuid: 909212b8-5d67-4532-885e-7a6b5e724ab8
     password: dongtaiwang.com
-    alpn: h3  # 修正：去掉中括号
+    alpn: h3
     sni: bing.com
     skip-cert-verify: true
     reduce-rtt: true
-    udp: true  # 修正：替换 udp-relay-mode
+    udp-relay-mode: native  # 优化为标准参数，兼容更多版本
     congestion-controller: bbr
   - name: dongtaiwang.com_1                     
     server: 2001:bc8:32d7:306::123
@@ -30,11 +30,11 @@ proxies:
     type: tuic
     uuid: 909212b8-5d67-4532-885e-7a6b5e724ab8
     password: dongtaiwang.com
-    alpn: h3  # 修正
+    alpn: h3
     sni: bing.com
     skip-cert-verify: true
     reduce-rtt: true
-    udp: true  # 修正
+    udp-relay-mode: native
     congestion-controller: bbr
   - name: dongtaiwang.com_2                     
     server: 2001:bc8:32d7:306::124
@@ -42,11 +42,11 @@ proxies:
     type: tuic
     uuid: 909212b8-5d67-4532-885e-7a6b5e724ab8
     password: dongtaiwang.com
-    alpn: h3  # 修正
+    alpn: h3
     sni: bing.com
     skip-cert-verify: true
     reduce-rtt: true
-    udp: true  # 修正
+    udp-relay-mode: native
     congestion-controller: bbr
   - name: dongtaiwang.com_3                     
     server: 2001:bc8:32d7:306::125
@@ -54,11 +54,11 @@ proxies:
     type: tuic
     uuid: 909212b8-5d67-4532-885e-7a6b5e724ab8
     password: dongtaiwang.com
-    alpn: h3  # 修正
+    alpn: h3
     sni: bing.com
     skip-cert-verify: true
     reduce-rtt: true
-    udp: true  # 修正
+    udp-relay-mode: native
     congestion-controller: bbr
   - name: dongtaiwang.com_4                     
     server: 2001:bc8:32d7:306::126
@@ -66,11 +66,11 @@ proxies:
     type: tuic
     uuid: 909212b8-5d67-4532-885e-7a6b5e724ab8
     password: dongtaiwang.com
-    alpn: h3  # 修正
+    alpn: h3
     sni: bing.com
     skip-cert-verify: true
     reduce-rtt: true
-    udp: true  # 修正
+    udp-relay-mode: native
     congestion-controller: bbr
 proxy-groups:
   - name: 🚀 节点选择
@@ -158,4 +158,11 @@ proxy-groups:
       - dongtaiwang.com_3
       - dongtaiwang.com_4
 rules:
-  - match,🚀 节点选择  # 修正：MATCH 改为小写
+  # 基础地域分流：国内IP直连，国外IP走节点
+  - GEOIP,CN,🎯 全球直连
+  # 常用国内域名直连（补充基础域名，避免国内流量走代理）
+  - DOMAIN-SUFFIX,baidu.com,🎯 全球直连
+  - DOMAIN-SUFFIX,qq.com,🎯 全球直连
+  - DOMAIN-SUFFIX,aliyun.com,🎯 全球直连
+  # 最终规则：未匹配的流量走节点选择
+  - FINAL,🚀 节点选择
